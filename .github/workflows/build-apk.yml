@@ -36,7 +36,7 @@ jobs:
 
       - name: Auto-Generate App Icon
         run: |
-          python -c '
+          cat << 'EOF' > make_icon.py
           from PIL import Image, ImageDraw
 
           size = 512
@@ -57,7 +57,8 @@ jobs:
 
           img.save("icon.png")
           print("Icon successfully created!")
-          '
+          EOF
+          python make_icon.py
 
       - name: Setup Cordova Project & Configure Icon
         run: |
@@ -70,10 +71,34 @@ jobs:
           cp ../index.html www/index.html
           cp ../icon.png www/icon.png
 
-          # 3. config.xml me Icon aur Splash Screen dono set karein
-          python -c '
+          # 3. config.xml me Icon aur Splash Screen set karein
+          cat << 'EOF' > update_config.py
           with open("config.xml", "r") as f:
               content = f.read()
 
           config_updates = """    <icon src="www/icon.png" />
-              
+              <preference name="AndroidWindowSplashScreenAnimatedIcon" value="www/icon.png" />
+              <preference name="AndroidWindowSplashScreenBackground" value="#0b0f19" />
+              <preference name="SplashScreenDelay" value="800" />
+          </widget>"""
+
+          content = content.replace("</widget>", config_updates)
+          with open("config.xml", "w") as f:
+              f.write(content)
+          print("config.xml updated!")
+          EOF
+          python update_config.py
+
+          # 4. Android platform add karein
+          cordova platform add android
+
+      - name: Build APK
+        run: |
+          cd ipchat-app
+          cordova build android --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: IP-Chat-APK
+          path: ipchat-app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
