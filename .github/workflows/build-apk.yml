@@ -70,25 +70,10 @@ jobs:
           cp ../index.html www/index.html
           cp ../icon.png www/icon.png
 
-          # 3. Clean Python script se config.xml update karein (No sed error)
+          # 3. config.xml me Icon aur Splash Screen dono set karein
           python -c '
           with open("config.xml", "r") as f:
               content = f.read()
-          content = content.replace("</widget>", "    <icon src=\"www/icon.png\" />\n</widget>")
-          with open("config.xml", "w") as f:
-              f.write(content)
-          '
 
-          # 4. Android platform add karein
-          cordova platform add android
-
-      - name: Build APK
-        run: |
-          cd ipchat-app
-          cordova build android --debug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: IP-Chat-APK
-          path: ipchat-app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          config_updates = """    <icon src="www/icon.png" />
+              
