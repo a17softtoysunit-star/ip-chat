@@ -62,9 +62,9 @@ jobs:
 
       - name: Setup Cordova Project & Configure Icon
         run: |
-          # 1. Project create karein
-          cordova create ipchat-app com.khalid.ipchat "IP-Chat"
-          cd ipchat-app
+          # 1. Project create karein (Naam: Instant Chat)
+          cordova create instantchat-app com.khalid.instantchat "Instant Chat"
+          cd instantchat-app
 
           # 2. Files copy karein
           rm -rf www/*
@@ -94,11 +94,11 @@ jobs:
 
       - name: Build APK
         run: |
-          cd ipchat-app
+          cd instantchat-app
           cordova build android --debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: IP-Chat-APK
-          path: ipchat-app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          name: Instant-Chat-APK
+          path: instantchat-app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
